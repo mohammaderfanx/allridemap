@@ -174,6 +174,9 @@
 :root {
   --shadow-float: 0 1px 2px oklch(0.2 0.03 260 / 0.06), 0 12px 32px -8px oklch(0.2 0.03 260 / 0.22);
   --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --squad-blue: #168ce6;
+  --squad-mint: #168a66;
+  --squad-rose: #db476e;
 }
 .dark {
   --shadow-float: 0 1px 2px oklch(0 0 0 / 0.3), 0 12px 32px -8px oklch(0 0 0 / 0.6);
@@ -204,6 +207,15 @@
 @utility animate-pop {
   animation: pop-in 260ms var(--ease-spring);
 }
+.squad-avatar { border: 0; padding: 0; background: transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; color: var(--foreground); }
+.squad-avatar-face, .squad-member-face { display: grid; place-items: center; font-weight: 800; color: var(--primary-foreground); background: var(--squad-blue); flex-shrink: 0; }
+.squad-avatar-face { width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--card); box-shadow: var(--shadow-float); font-size: 13px; transition: transform 250ms var(--ease-spring); }
+.squad-avatar:hover .squad-avatar-face { transform: scale(1.12); }
+.squad-avatar-mint .squad-avatar-face, .squad-member-mint { background: var(--squad-mint); }
+.squad-avatar-rose .squad-avatar-face, .squad-member-rose { background: var(--squad-rose); }
+.squad-member-face { width: 36px; height: 36px; border-radius: 50%; font-size: 11px; }
+.squad-avatar-label { background: var(--frost); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 6px; padding: 3px 7px; margin-top: 4px; font: 700 10px Manrope, sans-serif; white-space: nowrap; box-shadow: var(--shadow-float); }
+.squad-avatar-approximate .squad-avatar-face { outline: 12px solid color-mix(in oklab, var(--squad-blue) 16%, transparent); }
 @keyframes pop-in {
   from { opacity: 0; transform: translate(-50%, -46%) scale(0.94); }
 }

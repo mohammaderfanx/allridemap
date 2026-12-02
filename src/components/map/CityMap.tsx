@@ -5,6 +5,8 @@ import type { LatLng, Place } from "@/lib/mobility/geo";
 import type { Segment, Vehicle } from "@/lib/mobility/engine";
 import { vehicleFeed, type LiveVehicle } from "@/lib/mobility/simulation";
 import { REPORT_META, type PulseReport } from "@/lib/mobility/pulse";
+import { makeSquadOverlay } from "./squadOverlay";
+import type { SquadMapPerson } from "@/lib/mobility/squad";
 
 type Logo = { bg: string; fg: string; text: string; border?: string; round?: boolean };
 function logoFor(providerId: string, dark: boolean, label?: string): Logo {
@@ -94,6 +96,9 @@ export function CityMap({
   heatmap,
   reports = [],
   cinematic = false,
+  squadPeople = [],
+  squadPlaying = false,
+  onPickFriend,
 }: {
   origin?: Place | undefined;
   destination?: Place | undefined;
@@ -114,6 +119,9 @@ export function CityMap({
   reports?: PulseReport[] | undefined;
   /** tilt the camera into an immersive 3D perspective while a route is active */
   cinematic?: boolean;
+  squadPeople?: SquadMapPerson[];
+  squadPlaying?: boolean;
+  onPickFriend?: ((id: string) => void) | undefined;
 }) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const mapDivRef = useRef<HTMLDivElement | null>(null);
@@ -131,6 +139,9 @@ export function CityMap({
     you,
     heatmap,
     reports,
+    squadPeople,
+    squadPlaying,
+    onPickFriend,
   });
   propsRef.current = {
     origin,
@@ -144,6 +155,9 @@ export function CityMap({
     you,
     heatmap,
     reports,
+    squadPeople,
+    squadPlaying,
+    onPickFriend,
   };
   const liveRef = useRef<{ prev: Map<string, LiveVehicle>; cur: LiveVehicle[]; at: number }>({
     prev: new Map(),
@@ -179,6 +193,7 @@ export function CityMap({
     let raf = 0;
     let disposed = false;
     let map: MLMap | null = null;
+    let squadOverlay: ReturnType<typeof makeSquadOverlay> | null = null;
     Promise.all([
       import("maplibre-gl"),
       import("maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"),
@@ -221,6 +236,7 @@ export function CityMap({
         propsRef.current.onPickPoint?.({ lat: e.lngLat.lat, lng: e.lngLat.lng }),
       );
       mapRef.current = created;
+      squadOverlay = makeSquadOverlay(created, maplibregl.Marker, (id) => propsRef.current.onPickFriend?.(id));
 
       const draw = () => {
         const canvas = canvasRef.current;
@@ -228,6 +244,8 @@ export function CityMap({
         const m = mapRef.current;
         if (!canvas || !wrap || !m) return;
         const P = propsRef.current;
+        if (P.squadPeople.length) squadOverlay?.update(P.squadPeople, P.squadPlaying, performance.now());
+        else squadOverlay?.update([], false, performance.now());
         const dark = document.documentElement.classList.contains("dark");
         if (dark !== styleDark) {
           styleDark = dark;
@@ -491,6 +509,7 @@ export function CityMap({
     return () => {
       disposed = true;
       cancelAnimationFrame(raf);
+      squadOverlay?.remove();
       map?.remove();
       mapRef.current = null;
     };
@@ -537,6 +556,33 @@ export function CityMap({
     };
     go();
   }, [fitKey]);
+
+  // Keep the Squad routes in the exposed map area, clear of the meetup drawer.
+  const squadFitKey = squadPeople.map((person) => `${person.id}:${person.position.lat}:${person.position.lng}:${person.path.length}:${person.path.at(-1)?.lat}`).join("|") + `:${destination?.id}`;
+  useEffect(() => {
+    if (!squadPeople.length) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let disposed = false;
+    const frame = () => {
+      if (disposed) return;
+      const map = mapRef.current;
+      const wrap = wrapRef.current;
+      if (!map || !wrap) { timer = setTimeout(frame, 150); return; }
+      const points = squadPeople.flatMap((person) => [person.position, ...person.path]);
+      if (destination) points.push(destination);
+      const mobile = wrap.clientWidth < 768;
+      const lngs = points.map((point) => point.lng);
+      const lats = points.map((point) => point.lat);
+      map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], {
+        padding: mobile ? { top: 105, bottom: wrap.clientHeight * 0.65 + 16, left: 45, right: 45 } : { top: 170, bottom: 90, left: 60, right: 425 },
+        maxZoom: 15.5,
+        duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 650,
+      });
+    };
+    frame();
+    window.addEventListener("resize", frame);
+    return () => { disposed = true; if (timer) clearTimeout(timer); window.removeEventListener("resize", frame); };
+  }, [squadFitKey]);
 
   // Cinematic camera: tilt into an immersive perspective while a route is active.
   useEffect(() => {

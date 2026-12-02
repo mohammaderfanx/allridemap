@@ -35,6 +35,8 @@ export const Route = createFileRoute("/trip/$optionId")({
           "Step-by-step breakdown of your Stuttgart trip with fare, ETA and provider rating.",
       },
       { property: "og:title", content: "Trip details — AllRide Stuttgart" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         property: "og:description",
         content: "Every leg of your trip, then hand off to the provider app.",

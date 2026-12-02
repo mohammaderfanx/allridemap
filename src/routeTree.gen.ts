@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IntercityRouteImport } from './routes/intercity'
+import { Route as SquadRouteImport } from './routes/squad'
 import { Route as TripOptionIdRouteImport } from './routes/trip.$optionId'
 import { Route as ApiPublicHandoffRouteImport } from './routes/api/public/handoff'
 import { Route as ApiPublicWebhooksAffiliatesProviderRouteImport } from './routes/api/public/webhooks/affiliates.$provider'
@@ -29,6 +30,11 @@ const AboutRoute = AboutRouteImport.update({
 const IntercityRoute = IntercityRouteImport.update({
   id: '/intercity',
   path: '/intercity',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SquadRoute = SquadRouteImport.update({
+  id: '/squad',
+  path: '/squad',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TripOptionIdRoute = TripOptionIdRouteImport.update({
@@ -52,6 +58,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/intercity': typeof IntercityRoute
+  '/squad': typeof SquadRoute
   '/trip/$optionId': typeof TripOptionIdRoute
   '/api/public/handoff': typeof ApiPublicHandoffRoute
   '/api/public/webhooks/affiliates/$provider': typeof ApiPublicWebhooksAffiliatesProviderRoute
@@ -60,6 +67,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/intercity': typeof IntercityRoute
+  '/squad': typeof SquadRoute
   '/trip/$optionId': typeof TripOptionIdRoute
   '/api/public/handoff': typeof ApiPublicHandoffRoute
   '/api/public/webhooks/affiliates/$provider': typeof ApiPublicWebhooksAffiliatesProviderRoute
@@ -69,6 +77,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/intercity': typeof IntercityRoute
+  '/squad': typeof SquadRoute
   '/trip/$optionId': typeof TripOptionIdRoute
   '/api/public/handoff': typeof ApiPublicHandoffRoute
   '/api/public/webhooks/affiliates/$provider': typeof ApiPublicWebhooksAffiliatesProviderRoute
@@ -79,6 +88,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/intercity'
+    | '/squad'
     | '/trip/$optionId'
     | '/api/public/handoff'
     | '/api/public/webhooks/affiliates/$provider'
@@ -87,6 +97,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/intercity'
+    | '/squad'
     | '/trip/$optionId'
     | '/api/public/handoff'
     | '/api/public/webhooks/affiliates/$provider'
@@ -95,6 +106,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/intercity'
+    | '/squad'
     | '/trip/$optionId'
     | '/api/public/handoff'
     | '/api/public/webhooks/affiliates/$provider'
@@ -104,6 +116,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   IntercityRoute: typeof IntercityRoute
+  SquadRoute: typeof SquadRoute
   TripOptionIdRoute: typeof TripOptionIdRoute
   ApiPublicHandoffRoute: typeof ApiPublicHandoffRoute
   ApiPublicWebhooksAffiliatesProviderRoute: typeof ApiPublicWebhooksAffiliatesProviderRoute
@@ -130,6 +143,13 @@ declare module '@tanstack/react-router' {
       path: '/intercity'
       fullPath: '/intercity'
       preLoaderRoute: typeof IntercityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/squad': {
+      id: '/squad'
+      path: '/squad'
+      fullPath: '/squad'
+      preLoaderRoute: typeof SquadRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/trip/$optionId': {
@@ -160,6 +180,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   IntercityRoute: IntercityRoute,
+  SquadRoute: SquadRoute,
   TripOptionIdRoute: TripOptionIdRoute,
   ApiPublicHandoffRoute: ApiPublicHandoffRoute,
   ApiPublicWebhooksAffiliatesProviderRoute:

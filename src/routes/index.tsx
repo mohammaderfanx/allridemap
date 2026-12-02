@@ -52,6 +52,8 @@ import {
 } from "@/lib/mobility/pulse";
 import { hapticDoublePulse, hapticThud, hapticTick } from "@/lib/mobility/haptics";
 import { useDiscoveryRoutes } from "@/lib/mobility/discovery";
+import { HabitSuggestions } from "@/components/trip/HabitSuggestions";
+import { recordDestination } from "@/lib/mobility/habits";
 
 export const Route = createFileRoute("/")({
   validateSearch: searchSchema,
@@ -64,6 +66,8 @@ export const Route = createFileRoute("/")({
           "Uber, Bolt, taxi, VVS transit and e-scooters compared side by side for any trip across Stuttgart.",
       },
       { property: "og:title", content: "AllRide — Compare every ride in Stuttgart" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         property: "og:description",
         content: "Find the fastest, cheapest or best-rated way across Stuttgart in one search.",
@@ -526,6 +530,7 @@ function Home() {
         <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain px-3 pb-4">
           {!dest && (
             <>
+              <HabitSuggestions onGo={(place) => { hapticThud(); set({ to: place.id, alt: undefined }); }} />
               <h3 className="flex items-center gap-1.5 px-1 pt-1 text-xs font-bold uppercase tracking-wide text-muted-foreground">
                 <Sparkles className="h-3.5 w-3.5 text-primary" /> Explore Stuttgart in 15 min
               </h3>
@@ -671,6 +676,7 @@ function Home() {
                       to="/trip/$optionId"
                       params={{ optionId: o.id }}
                       search={search}
+                      onClick={() => { if (dest) void recordDestination(dest.id); }}
                       className="flex items-center gap-1 text-xs font-bold text-primary"
                     >
                       Details <ChevronRight className="h-3.5 w-3.5" />

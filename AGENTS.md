@@ -15,3 +15,6 @@
 - Demand forecasts come from `predictDemand` (src/lib/mobility/demand.ts) on H3 res-8 cells, h3-js loaded via dynamic import; why: a real model API keyed by H3 index can replace the simulated `predictCell` without UI changes.
 - Intercity trips come from `planIntercity` (src/lib/mobility/intercity.ts): UTC epoch ms internally, rendered per city time zone with Intl; corridor reliability is read from `intercity_corridor_routes`; why: schedules can be swapped for NeTEx/SIRI/NDC feeds without UI changes.
 - AllRide Pulse reports and XP live in `pulseFeed` (src/lib/mobility/pulse.ts), a local store mirroring `community_mobility_reports`/`user_gamification_profiles`; why: a real feed/accounts can replace the store without UI changes.
+- Squad is a synthetic, browser-only meetup preview; shared URLs contain only a destination and arrival time, never participant locations, because real location sharing requires a volatile authenticated service.
+- Destination habits are opt-in IndexedDB aggregates of catalogue IDs and weekday/time buckets, with serialized writes and erase-on-disable; why: suggestions must work without cloud location history.
+- Squad map paths use GPU GeoJSON lines and DOM markers positioned along street geometry outside React; why: movement previews must not rerender React every animation frame.

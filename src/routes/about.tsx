@@ -9,6 +9,8 @@ export const Route = createFileRoute("/about")({
         content: "How AllRide compares ride-hailing, VVS transit and e-scooters across Stuttgart.",
       },
       { property: "og:title", content: "About AllRide" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { property: "og:description", content: "One search for every way across Stuttgart." },
     ],
   }),
