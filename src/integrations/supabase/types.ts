@@ -26,6 +26,7 @@ export type Database = {
           provider_id: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           clicked_at?: string
           destination_lat: number
@@ -72,6 +73,7 @@ export type Database = {
           token_id: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           conversion_status?: Database["public"]["Enums"]["conversion_status"]
           converted_at?: string | null
@@ -120,6 +122,7 @@ export type Database = {
           upvotes_count: number
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at?: string
@@ -151,16 +154,17 @@ export type Database = {
           eco_score: number
           estimated_duration_mins: number
           id: string
-          route_geojson: Json
+          route_geojson: NonNullable<Json>
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description: string
           eco_score?: number
           estimated_duration_mins: number
           id?: string
-          route_geojson: Json
+          route_geojson: NonNullable<Json>
           title: string
         }
         Update: {
@@ -169,7 +173,7 @@ export type Database = {
           eco_score?: number
           estimated_duration_mins?: number
           id?: string
-          route_geojson?: Json
+          route_geojson?: NonNullable<Json>
           title?: string
         }
         Relationships: []
@@ -186,6 +190,7 @@ export type Database = {
           valid_from: string
           valid_to: string | null
         }
+        ComputedFields: never
         Insert: {
           affected_lines?: string[]
           agency_id?: string
@@ -221,6 +226,7 @@ export type Database = {
           transport_mode: Database["public"]["Enums"]["intercity_mode"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           corridor_code: string
           destination_hub_code: string
@@ -254,6 +260,7 @@ export type Database = {
           status: Database["public"]["Enums"]["provider_status"]
           web_fallback_url: string | null
         }
+        ComputedFields: never
         Insert: {
           affiliate_tag?: string | null
           category: Database["public"]["Enums"]["provider_category"]
@@ -283,16 +290,17 @@ export type Database = {
           destination_geohash: string
           expires_at: string
           id: string
-          options_json: Json
+          options_json: NonNullable<Json>
           origin_geohash: string
         }
+        ComputedFields: never
         Insert: {
           cache_key: string
           created_at?: string
           destination_geohash: string
           expires_at?: string
           id?: string
-          options_json: Json
+          options_json: NonNullable<Json>
           origin_geohash: string
         }
         Update: {
@@ -301,7 +309,7 @@ export type Database = {
           destination_geohash?: string
           expires_at?: string
           id?: string
-          options_json?: Json
+          options_json?: NonNullable<Json>
           origin_geohash?: string
         }
         Relationships: []
@@ -314,6 +322,7 @@ export type Database = {
           user_id: string
           xp_points: number
         }
+        ComputedFields: never
         Insert: {
           badges_unlocked?: string[]
           trust_tier?: string
