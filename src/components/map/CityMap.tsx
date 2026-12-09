@@ -568,6 +568,7 @@ export function CityMap({
       const map = mapRef.current;
       const wrap = wrapRef.current;
       if (!map || !wrap) { timer = setTimeout(frame, 150); return; }
+      map.resize();
       const points = squadPeople.flatMap((person) => [person.position, ...person.path]);
       if (destination) points.push(destination);
       const mobile = wrap.clientWidth < 768;
@@ -581,7 +582,9 @@ export function CityMap({
     };
     frame();
     window.addEventListener("resize", frame);
-    return () => { disposed = true; if (timer) clearTimeout(timer); window.removeEventListener("resize", frame); };
+    const observer = new ResizeObserver(frame);
+    if (wrapRef.current) observer.observe(wrapRef.current);
+    return () => { disposed = true; if (timer) clearTimeout(timer); observer.disconnect(); window.removeEventListener("resize", frame); };
   }, [squadFitKey]);
 
   // Cinematic camera: tilt into an immersive perspective while a route is active.

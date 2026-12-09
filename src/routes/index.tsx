@@ -676,7 +676,16 @@ function Home() {
                       to="/trip/$optionId"
                       params={{ optionId: o.id }}
                       search={search}
-                      onClick={() => { if (dest) void recordDestination(dest.id); }}
+                      onClick={async (event) => {
+                        if (!dest) return;
+                        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+                          void recordDestination(dest.id);
+                          return;
+                        }
+                        event.preventDefault();
+                        await recordDestination(dest.id);
+                        void navigate({ to: "/trip/$optionId", params: { optionId: o.id }, search });
+                      }}
                       className="flex items-center gap-1 text-xs font-bold text-primary"
                     >
                       Details <ChevronRight className="h-3.5 w-3.5" />
